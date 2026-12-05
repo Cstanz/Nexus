@@ -93,8 +93,46 @@ export function buildSourceOutput(item: InsightSource | undefined, kind: Insight
 
   const lines = text.split(/\r?\n/).map((value, index) => ({ value: value.trim(), line: index + 1 })).filter(entry => entry.value && !headingAt(entry.value));
   if (kind === "ringkasan") {
-    const sentences = lines.flatMap(entry => (entry.value.match(/[^.!?]+[.!?]?/g) || []).map(sentence => ({ text: sentence.trim(), line: entry.line })).filter(sentence => sentence.text.length > 18));
-    const summaryEntries = sentences.length ? sentences.slice(0, 4) : lines.slice(0, 4).map(entry => ({ text: entry.value, line: entry.line }));
+    const isBoilerplate = (s: string) =>
+      s.length < 45 ||
+      /copyright|©|https?:\/\/|doi\.org|issn|vol\.\s*\d|no\.\s*\d|@|\bhal\.\s*\d|kata kunci|keywords/i.test(s) ||
+      (s.replace(/[a-zA-Z\s]/g, "").length / s.length) > 0.32;
+
+    const allSentences = lines.flatMap(entry =>
+      (entry.value.replace(/\s+/g, " ").match(/[^.!?]+[.!?]?/g) || [])
+        .map(sentence => ({ text: sentence.trim(), line: entry.line }))
+        .filter(sentence => sentence.text.length > 18)
+    );
+
+    const cleanSentences = allSentences.filter(s => !isBoilerplate(s.text));
+    const pool = cleanSentences.length ? cleanSentences : allSentences;
+
+    const freq = new Map<string, number>();
+    for (const w of words(text)) freq.set(w, (freq.get(w) || 0) + 1);
+
+    const cueRegex = /penelitian ini|bertujuan|menunjukkan bahwa|hasilnya|kesimpulan|disimpulkan|berdasarkan|efektif|signifikan|meningkatkan|mengembangkan/i;
+    const scored = pool.map((entry, idx) => {
+      const ws = words(entry.text);
+      const tfScore = ws.length ? ws.reduce((sum, w) => sum + (freq.get(w) || 0), 0) / Math.sqrt(ws.length) : 0;
+      const cueBoost = cueRegex.test(entry.text) ? 1.35 : 1;
+      const lengthPenalty = entry.text.length > 320 ? 0.85 : 1;
+      return { ...entry, idx, ws: new Set(ws), score: tfScore * cueBoost * lengthPenalty };
+    }).sort((a, b) => b.score - a.score);
+
+    const selected: typeof scored = [];
+    for (const cand of scored) {
+      if (selected.length >= 4) break;
+      const tooSimilar = selected.some(picked => {
+        if (!cand.ws.size || !picked.ws.size) return false;
+        let overlap = 0;
+        for (const w of cand.ws) if (picked.ws.has(w)) overlap++;
+        return overlap / Math.min(cand.ws.size, picked.ws.size) > 0.6;
+      });
+      if (!tooSimilar) selected.push(cand);
+    }
+
+    const top = (selected.length ? selected : scored.slice(0, 4)).sort((a, b) => a.idx - b.idx);
+    const summaryEntries = top.length ? top : lines.slice(0, 4).map(entry => ({ text: entry.value, line: entry.line }));
     return summaryEntries.map((entry, index) => ({ title: `Poin ${index + 1}`, text: entry.text, citation: cited(item, entry.line) }));
   }
 

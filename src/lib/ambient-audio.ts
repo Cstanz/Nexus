@@ -3,21 +3,20 @@ type SfxKind = "open" | "zoom-in" | "zoom-out" | "reset" | "success";
 class AmbientAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
-  private ambientGain: GainNode | null = null;
-  private oscA: OscillatorNode | null = null;
-  private oscB: OscillatorNode | null = null;
-  private lfo: OscillatorNode | null = null;
+  private ambientEl: HTMLAudioElement | null = null;
   private enabled = false;
   private lastZoomAt = 0;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined") return null;
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = 0;
+      this.masterGain.gain.value = 1;
       this.masterGain.connect(this.ctx.destination);
     }
     if (this.ctx.state === "suspended") {
@@ -26,58 +25,28 @@ class AmbientAudioEngine {
     return this.ctx;
   }
 
-  private startAmbient() {
-    const ctx = this.ensureContext();
-    if (!ctx || !this.masterGain || this.oscA) return;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.value = 320;
-    filter.Q.value = 0.7;
-
-    this.ambientGain = ctx.createGain();
-    this.ambientGain.gain.value = 0.045;
-
-    this.oscA = ctx.createOscillator();
-    this.oscA.type = "sine";
-    this.oscA.frequency.value = 110; // A2
-
-    this.oscB = ctx.createOscillator();
-    this.oscB.type = "triangle";
-    this.oscB.frequency.value = 164.81; // E3
-
-    this.lfo = ctx.createOscillator();
-    this.lfo.type = "sine";
-    this.lfo.frequency.value = 0.12;
-    const lfoGain = ctx.createGain();
-    lfoGain.gain.value = 60;
-    this.lfo.connect(lfoGain);
-    lfoGain.connect(filter.frequency);
-
-    this.oscA.connect(filter);
-    this.oscB.connect(filter);
-    filter.connect(this.ambientGain);
-    this.ambientGain.connect(this.masterGain);
-
-    this.oscA.start();
-    this.oscB.start();
-    this.lfo.start();
+  private ensureAmbientElement(): HTMLAudioElement | null {
+    if (typeof window === "undefined") return null;
+    if (!this.ambientEl) {
+      const audio = new Audio("/ambient.mp3");
+      audio.loop = true;
+      audio.volume = 0.35;
+      audio.preload = "none";
+      this.ambientEl = audio;
+    }
+    return this.ambientEl;
   }
 
   setEnabled(next: boolean) {
     this.enabled = next;
-    const ctx = next ? this.ensureContext() : this.ctx;
-    if (!ctx || !this.masterGain) return;
-    const now = ctx.currentTime;
+    const audio = this.ensureAmbientElement();
     if (next) {
-      this.startAmbient();
-      this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
-      this.masterGain.gain.linearRampToValueAtTime(1, now + 0.35);
-    } else {
-      this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
-      this.masterGain.gain.linearRampToValueAtTime(0, now + 0.25);
+      this.ensureContext();
+      if (audio) {
+        void audio.play().catch(() => {});
+      }
+    } else if (audio) {
+      audio.pause();
     }
   }
 
