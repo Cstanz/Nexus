@@ -374,7 +374,7 @@ export function createBlackHole(container, graph, options = {}) {
     if (destroyed) return;
     const {width, height} = canvas.getBoundingClientRect();
     if (!width || !height) return;
-    const dpr = win.devicePixelRatio || 1;
+    const dpr = Math.min(win.devicePixelRatio || 1, win.innerWidth < 768 ? 1.25 : 2);
     const pxWidth = Math.round(width * dpr), pxHeight = Math.round(height * dpr);
     if (canvas.width !== pxWidth || canvas.height !== pxHeight) {
       canvas.width = pxWidth;
@@ -558,7 +558,7 @@ export function createBlackHole(container, graph, options = {}) {
 
   // Light beads on links, and comets on wide orbits around the outside.
   function drawMotion(camera, points, ideaPoints, visibility) {
-    const scale = win.devicePixelRatio || 1;
+    const scale = Math.min(win.devicePixelRatio || 1, win.innerWidth < 768 ? 1.25 : 2);
     signalCtx.clearRect(0, 0, signalCanvas.width / scale, signalCanvas.height / scale);
     signalCtx.globalCompositeOperation = 'lighter';
     signalCtx.fillStyle = '#ffffff';
