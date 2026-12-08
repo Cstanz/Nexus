@@ -1,4 +1,4 @@
-# NEXUS
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/277d37be-6ee3-4288-895f-d8a41ada1dfc" /># NEXUS
 
 Ruang belajar pribadi berbasis web untuk menyimpan dan mengelola koleksi belajarmu dalam satu tempat. Aksesnya dilindungi dengan kunci vault agar tetap privat.
 
@@ -42,7 +42,9 @@ Setelah vault terbuka, kamu bisa mengakses dan mengatur koleksi belajarmu secara
 
 ## Pratinjau
 
-![Halaman Kunci Vault NEXUS]([TODO: tambahkan screenshot atau GIF tampilan setelah vault dibuka jika ingin ditampilkan])
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/e03e256c-1679-42f0-a3b2-abcc7609d0c5" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/eb6ed931-348f-4013-b48c-83ea723c3617" />
+
 
 ---
 
