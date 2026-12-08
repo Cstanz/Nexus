@@ -1,21 +1,63 @@
-# SINGULARITY // VAULT
+# NEXUS
 
-Aplikasi vault materi kuliah dengan Next.js 15, React 19, TypeScript, Tailwind CSS, komponen bergaya shadcn/ui, OGL untuk scene WebGL 3D yang berisi ribuan partikel, GSAP untuk transisi, dan Supabase untuk database serta file privat. Seret kanvas untuk memutar kamera dan gulir untuk zoom.
+Ruang belajar pribadi berbasis web untuk menyimpan dan mengelola koleksi belajarmu dalam satu tempat. Aksesnya dilindungi dengan kunci vault agar tetap privat.
 
-## Menjalankan
+[Buka Website](https://nexus-pearl-seven.vercel.app/) · [Laporkan Bug](https://github.com/Cstanz/Nexus/issues) · [Beri Masukan](https://github.com/Cstanz/Nexus/discussions)
 
-```bash
-npm install
-npm run dev
-```
+---
 
-Buka `http://localhost:3000`. Tanpa konfigurasi cloud, layar kunci demo memakai PIN `1234` dan unggahan disimpan di IndexedDB browser.
+## Cocok untuk Kamu yang...
 
-## Mengaktifkan Supabase
+- [ ] Ingin ruang belajar pribadi yang tidak terbuka untuk umum
+- [ ] Butuh satu tempat terpusat untuk menyimpan koleksi materi atau catatan belajar
+- [ ] Menginginkan akses cepat cukup dengan PIN atau password vault
 
-1. Buat proyek Supabase dan jalankan [`supabase/schema.sql`](supabase/schema.sql) di SQL Editor.
-2. Salin `.env.example` menjadi `.env.local`.
-3. Isi `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `VAULT_PIN`, dan `SESSION_SECRET`.
-4. Jalankan ulang server Next.js. PIN diverifikasi server-side dan sesi memakai cookie `HttpOnly`; file memakai bucket private dan URL bertanda tangan singkat.
+---
 
-Jangan pernah menaruh service role key ke variabel `NEXT_PUBLIC_*` atau mengirimkannya ke browser.
+## Cara Mulai
+
+1. Buka **[nexus-pearl-seven.vercel.app](https://nexus-pearl-seven.vercel.app/)**.
+2. Masukkan **PIN atau password** pada kolom **PIN vault**.
+3. Klik **Buka vault** untuk masuk ke ruang belajar pribadimu.
+
+---
+
+## Jelajahi Fitur
+
+<details>
+<summary><strong>1. Akses Privat dengan Vault</strong> — Terkunci dengan PIN</summary>
+
+Seluruh isi aplikasi berada di balik layar kunci **PIN vault**. Tanpa memasukkan kunci yang benar, koleksi dan catatanmu tidak bisa dilihat siapa pun.
+
+</details>
+
+<details>
+<summary><strong>2. Koleksi Ruang Belajar</strong> — Kelola materi dalam satu orbit</summary>
+
+Setelah vault terbuka, kamu bisa mengakses dan mengatur koleksi belajarmu secara terpusat.
+
+</details>
+
+---
+
+## Pratinjau
+
+![Halaman Kunci Vault NEXUS]([TODO: tambahkan screenshot atau GIF tampilan setelah vault dibuka jika ingin ditampilkan])
+
+---
+
+## Punya Ide atau Menemukan Masalah?
+
+Proyek ini dikembangkan oleh [Cstanz](https://github.com/Cstanz).
+
+<details>
+<summary><strong>Cara ikut berkontribusi atau memberi masukan</strong></summary>
+
+- **Nemu bug?** Buka [Issues](https://github.com/Cstanz/Nexus/issues) dan jelaskan langkah untuk memunculkan error-nya.
+- **Punya ide fitur?** Tulis usulanmu di [Discussions](https://github.com/Cstanz/Nexus/discussions) atau buat Pull Request.
+
+</details>
+
+## Lisensi
+
+Proyek ini menggunakan **MIT License** — bebas digunakan, dimodifikasi, dan dibagikan kembali dengan tetap menyertakan atribusi. Lihat file `LICENSE` untuk detail lengkapnya.
